@@ -9,7 +9,7 @@ The site is static. Rulesheets are imported into SQLite by a script a few times 
 | Path | What it is |
 | --- | --- |
 | `scripts/scrape.js` | Reads the master list and every rulesheet, stores markdown + a content hash in `data/pinball.db` |
-| `scripts/extract.js` | Sends changed rulesheets to Claude (`claude-sonnet-5-5`) and stores questlines/steps |
+| `scripts/extract.js` | Sends changed rulesheets to Claude (`claude-sonnet-5-6`) and stores questlines/steps |
 | `scripts/export.js` | Writes `public/data/machines.json` and `public/data/questlines.json` |
 | `scripts/dev.js` | Local server for `public/` plus the Pinball Map proxy |
 | `netlify/functions/pinballmap.js` | Proxy for Pinball Map search/lineups (keeps the API token server-side) |

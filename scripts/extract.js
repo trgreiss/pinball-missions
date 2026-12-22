@@ -6,10 +6,10 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { openDb, parseArgs, matchesOnly, transaction, CATEGORIES, VARIANTS } from './lib/db.js';
 
-const MODEL = 'claude-sonnet-5-5';
+const MODEL = 'claude-sonnet-5-6';
 const CONCURRENCY = 3;
-// Sonnet 5.5 list prices, $ per million tokens (input, output, cache read).
-const PRICE = { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 };
+// Sonnet 5.6 list prices, $ per million tokens (input, output, cache read).
+const PRICE = { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 };
 
 const StepSchema = z.object({
   title: z.string().describe('Short imperative goal, e.g. "Qualify Mechagodzilla Multiball". Under 70 characters.'),
@@ -88,6 +88,8 @@ async function extractOne(client, machine, markdown) {
   });
   if (response.stop_reason === 'refusal') throw new Error(`refused (${response.stop_details?.category ?? 'unknown'})`);
   if (response.stop_reason === 'max_tokens') throw new Error('hit max_tokens');
+  // The model never produced output matching the schema; the caller retries once.
+  if (response.stop_reason === 'schema_enforcement_failed') throw new Error('output did not match the schema');
   if (!response.parsed_output) throw new Error('no parsed output');
   const questlines = response.parsed_output.questlines
     .map((q) => ({
